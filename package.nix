@@ -1,10 +1,10 @@
 { appimageTools, fetchurl, lib }:
 let
   pname = "rootapp";
-  version = "0.9.147";
+  version = "0.9.172";
   src = fetchurl {
     url = "https://installer.rootapp.com/installer/Linux/X64/Root.AppImage";
-    hash = "sha256-6Sy5bgylIntzlGp+GBwRzj9Lp/LnK4ZKhLoDhBBl3dY=";
+    hash = "sha256-EfMcDEuarJxY8qxYGt3vsBrSb9xT5RUGIrAkaliHTuI=";
   };
   appimageContents = appimageTools.extract {
     inherit pname version src;
