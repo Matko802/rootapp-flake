@@ -47,3 +47,11 @@ users.users.you.packages = with pkgs; [
 The script fetches the latest AppImage from the official download URL,
 prefetches the new hash, reads the version from the embedded
 `Root.desktop`, and rewrites `version` and `hash` in `package.nix`.
+
+## Automatic updates
+
+A GitHub Actions workflow (`.github/workflows/update.yml`) checks the
+official AppImage daily and can also be triggered manually from the
+Actions tab. When the upstream version changes it runs `update.sh`,
+verifies the package builds, and commits the updated `package.nix` to
+`main`.
