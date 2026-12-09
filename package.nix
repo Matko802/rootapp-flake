@@ -1,4 +1,4 @@
-{ appimageTools, fetchurl, lib }:
+{ appimageTools, fetchurl, lib, webkitgtk_4_1 }:
 let
   pname = "rootapp";
   version = "0.9.172";
@@ -12,6 +12,7 @@ let
 in
 appimageTools.wrapType2 {
   inherit pname version src;
+  extraPkgs = _: [ webkitgtk_4_1 ];
   extraInstallCommands = ''
     install -m 444 -D ${appimageContents}/Root.desktop $out/share/applications/Root.desktop
     substituteInPlace $out/share/applications/Root.desktop \
