@@ -55,3 +55,36 @@ official AppImage daily and can also be triggered manually from the
 Actions tab. When the upstream version changes it runs `update.sh`,
 verifies the package builds, and commits the updated `package.nix` to
 `main`.
+
+## Troubleshooting
+
+### File picker / banner upload does nothing
+
+Root uses the XDG desktop portal for file dialogs. On some non-GNOME
+desktops (for example niri) the default portal configuration picks the
+GNOME backend, which may not provide `FileChooser`. Check with:
+
+```bash
+journalctl --user -u xdg-desktop-portal -n 20 --no-pager
+```
+
+If you see `org.freedesktop.impl.portal.FileChooser` not being available,
+create `~/.config/xdg-desktop-portal/portals.conf`:
+
+```ini
+[preferred]
+default=gnome;gtk;
+org.freedesktop.impl.portal.Access=gtk;
+org.freedesktop.impl.portal.FileChooser=gtk;
+org.freedesktop.impl.portal.Notification=gtk;
+org.freedesktop.impl.portal.Secret=gnome-keyring;
+```
+
+then restart the portal:
+
+```bash
+systemctl --user restart xdg-desktop-portal.service
+```
+
+WebKitGTK 4.1 is provided by the package so the embedded web views
+(video player, some profile/community screens) work out of the box.
