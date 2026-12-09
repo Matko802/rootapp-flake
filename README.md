@@ -69,7 +69,20 @@ journalctl --user -u xdg-desktop-portal -n 20 --no-pager
 ```
 
 If you see `org.freedesktop.impl.portal.FileChooser` not being available,
-create `~/.config/xdg-desktop-portal/portals.conf`:
+pin the GTK backend. On NixOS, declare it in your system configuration:
+
+```nix
+xdg.portal.config.niri = {
+  default = [ "gnome" "gtk" ];
+  "org.freedesktop.impl.portal.Access" = [ "gtk" ];
+  "org.freedesktop.impl.portal.FileChooser" = [ "gtk" ];
+  "org.freedesktop.impl.portal.Notification" = [ "gtk" ];
+  "org.freedesktop.impl.portal.Secret" = [ "gnome-keyring" ];
+};
+```
+
+Without NixOS, create `~/.config/xdg-desktop-portal/portals.conf`
+with the same keys in `[preferred]` form:
 
 ```ini
 [preferred]
