@@ -1,10 +1,10 @@
 { appimageTools, fetchurl, lib, webkitgtk_4_1 }:
 let
   pname = "rootapp";
-  version = "0.9.172";
+  version = "0.9.173";
   src = fetchurl {
     url = "https://installer.rootapp.com/installer/Linux/X64/Root.AppImage";
-    hash = "sha256-EfMcDEuarJxY8qxYGt3vsBrSb9xT5RUGIrAkaliHTuI=";
+    hash = "sha256-9Y9b9Lp600HYVfenVtwzWiA3aqSamwrrLm/BZYDCc+4=";
   };
   appimageContents = appimageTools.extract {
     inherit pname version src;
