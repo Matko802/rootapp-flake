@@ -14,6 +14,26 @@
         rootapp = pkgs.callPackage ./package.nix { };
         default = rootapp;
       });
+
+      apps = forAllSystems (pkgs: {
+        update = {
+          type = "app";
+          program = "${pkgs.writeShellApplication {
+            name = "rootapp-update";
+            runtimeInputs = with pkgs; [
+              bash
+              coreutils
+              curl
+              p7zip
+              python3
+            ];
+            text = ''
+              exec ${./scripts/update.sh} "$@"
+            '';
+          }}/bin/rootapp-update";
+        };
+      });
+
       overlays.default = final: _prev: {
         rootapp = final.callPackage ./package.nix { };
       };

@@ -3,6 +3,12 @@ name: Update Root AppImage
 on:
   schedule:
     - cron: "0 6 * * *"
+  push:
+    branches:
+      - main
+    paths:
+      - .github/workflows/update.yml
+      - scripts/update.sh
   workflow_dispatch:
 
 permissions:
@@ -12,11 +18,16 @@ concurrency:
   group: update-rootapp
   cancel-in-progress: false
 
+env:
+  GH_TOKEN: ${{ github.token }}
+
 jobs:
   update:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - uses: cachix/install-nix-action@v30
         with:
@@ -26,24 +37,28 @@ jobs:
       - name: Install 7z
         run: sudo apt-get update && sudo apt-get install -y p7zip-full
 
-      - name: Check upstream AppImage
-        run: ./update.sh
+      - name: Update sources.nix
+        id: update
+        run: |
+          ./scripts/update.sh
+          if git diff --quiet -- sources.nix; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Verify build
+        if: steps.update.outputs.changed == 'true'
         env:
           NIXPKGS_ALLOW_UNFREE: "1"
         run: nix build .#rootapp --impure --no-link --print-out-paths
 
       - name: Commit and push
+        if: steps.update.outputs.changed == 'true'
         run: |
-          if git diff --quiet -- package.nix; then
-            echo "Already up to date, nothing to commit"
-            exit 0
-          fi
-
-          version=$(sed -n 's/^  version = "\(.*\)";$/\1/p' package.nix)
+          version="$(sed -n 's/^  version = "\(.*\)";$/\1/p' sources.nix)"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add package.nix
+          git add sources.nix
           git commit -m "Update Root to ${version}"
           git push origin HEAD:${{ github.event.repository.default_branch }}

@@ -4,7 +4,8 @@ Root messaging platform packaged from the official upstream AppImage.
 
 - Upstream: https://www.rootapp.com
 - Download page: https://www.rootapp.com/download
-- AppImage: `https://installer.rootapp.com/installer/Linux/X64/Root.AppImage`
+- Upstream AppImage: `https://installer.rootapp.com/installer/Linux/X64/Root.AppImage`
+- Pinned build: `sources.nix` (`version`, immutable `url`, `hash`)
 - Binary: `rootapp`
 - Platform: `x86_64-linux`
 
@@ -40,23 +41,64 @@ users.users.you.packages = with pkgs; [
 
 ## Update to a newer AppImage
 
+`sources.nix` is the only file that needs to change between releases.
+
 ```bash
 ./update.sh
+# or
+nix run .#update
 ```
 
-The script fetches the latest AppImage from the official download URL,
-prefetches the new hash, reads the version from the embedded
-`Root.desktop`, and rewrites `version` and `hash` in `package.nix`.
+The script reads the upstream release manifest, downloads the latest AppImage
+only when the version changed (or when the current URL still points at the
+mutable upstream URL), verifies the version embedded in the AppImage, computes
+the hash, and rewrites `sources.nix`. With `GH_TOKEN` set it also uploads the
+build to the `mirror` release and pins that immutable URL.
+
+Add `--check` to exit non-zero when `sources.nix` is stale without downloading
+the AppImage, or `--no-mirror` to pin the mutable upstream URL.
 
 ## Automatic updates
 
-A GitHub Actions workflow (`.github/workflows/update.yml`) checks the
-official AppImage daily and can also be triggered manually from the
-Actions tab. When the upstream version changes it runs `update.sh`,
-verifies the package builds, and commits the updated `package.nix` to
-`main`.
+The `Update Root AppImage` GitHub Actions workflow
+(`.github/workflows/update.yml`) runs daily at 06:00 UTC and can also be
+triggered manually from the Actions tab or by changing `scripts/update.sh`.
+
+When `sources.nix` is stale — a new version appeared, or the current build
+still points at the mutable upstream URL — it:
+
+1. downloads the upstream AppImage,
+2. uploads it to the repository's `mirror` release under a versioned,
+   never-overwritten asset name,
+3. rewrites `sources.nix` to point at that immutable URL and hash,
+4. verifies the package builds, and
+5. commits `sources.nix` to `main`.
+
+Mirroring is what keeps old locks working: upstream replaces `Root.AppImage`
+in place, so a pinned hash would break as soon as Root ships a new build.
+Each mirrored asset has a unique name and is never replaced.
 
 ## Troubleshooting
+
+### Login screen / Turnstile does not load
+
+Root shows the login view with Avalonia, but the Cloudflare Turnstile
+challenge runs in an embedded WebKitGTK view. WebKitGTK uses GIO for
+networking, so it needs `glib-networking` to provide TLS. Without it the
+web view cannot open `https://challenges.cloudflare.com`, the login button
+appears to do nothing, and Root may fall back to the system browser.
+
+The package includes `glib-networking` and puts its modules on
+`GIO_EXTRA_MODULES` in the wrapper, so this works out of the box on Nix.
+You can confirm the wrapper sets it with:
+
+```bash
+grep GIO_EXTRA_MODULES "$(readlink -f "$(command -v rootapp)")"
+```
+
+If login still fails, run the app from a terminal and check its output. Root
+uses the system browser as a fallback when the embedded challenge is
+unavailable.
 
 ### File picker / banner upload does nothing
 
@@ -99,5 +141,7 @@ then restart the portal:
 systemctl --user restart xdg-desktop-portal.service
 ```
 
-WebKitGTK 4.1 is provided by the package so the embedded web views
-(video player, some profile/community screens) work out of the box.
+WebKitGTK 4.1 and GLib-Networking are provided by the package so the
+embedded web views (login, Turnstile, video player, some profile/community
+screens) work out of the box. GLib-Networking supplies the TLS backend that
+WebKitGTK/GIO needs for HTTPS.
