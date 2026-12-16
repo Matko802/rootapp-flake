@@ -2,6 +2,7 @@
   appimageTools,
   fetchurl,
   glib-networking,
+  gst_all_1,
   lib,
   makeWrapper,
   symlinkJoin,
@@ -27,6 +28,10 @@ let
 
     extraPkgs = _: [
       webkitgtk_4_1
+      gst_all_1.gst-plugins-good
+      gst_all_1.gst-plugins-bad
+      gst_all_1.gst-plugins-ugly
+      gst_all_1.gst-libav
     ];
 
     extraInstallCommands = ''
@@ -47,7 +52,9 @@ let
         Voice, video, and chat plus powerful apps for communities. Packaged
         from the official Linux AppImage so it runs on NixOS and other Nix
         setups. GLib-Networking is added to GIO so the embedded WebKitGTK
-        views (login and Cloudflare Turnstile) can make TLS connections.
+        views (login and Cloudflare Turnstile) can make TLS connections, and
+        the GStreamer plugin set is included so WebKitGTK media elements do
+        not crash the web process.
       '';
       homepage = "https://www.rootapp.com";
       downloadPage = "https://www.rootapp.com/download";

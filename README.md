@@ -80,6 +80,21 @@ Each mirrored asset has a unique name and is never replaced.
 
 ## Troubleshooting
 
+### Embedded sites are unresponsive or keep reloading
+
+WebKitGTK creates an audio sink as soon as a page contains a media element.
+If its default `autoaudiosink` is unavailable, `WebKitWebProcess` aborts in
+`createAudioSink()` and the embedded site reloads in a crash loop. This
+typically shows up as repeated `WebKitWebProcess` core dumps:
+
+```bash
+journalctl --user -n 50 --no-pager | grep -i WebKitWebProcess
+```
+
+The package includes the GStreamer plugin set (`gst-plugins-good`,
+`gst-plugins-bad`, `gst-plugins-ugly`, and `gst-libav`) so `autoaudiosink`
+and the common audio/video codecs are available to WebKitGTK.
+
 ### Login screen / Turnstile does not load
 
 Root shows the login view with Avalonia, but the Cloudflare Turnstile
@@ -141,7 +156,8 @@ then restart the portal:
 systemctl --user restart xdg-desktop-portal.service
 ```
 
-WebKitGTK 4.1 and GLib-Networking are provided by the package so the
-embedded web views (login, Turnstile, video player, some profile/community
-screens) work out of the box. GLib-Networking supplies the TLS backend that
-WebKitGTK/GIO needs for HTTPS.
+WebKitGTK 4.1, GLib-Networking, and the GStreamer plugin set are provided by
+the package so the embedded web views (login, Turnstile, video player, some
+profile/community screens) work out of the box. GLib-Networking supplies the
+TLS backend that WebKitGTK/GIO needs for HTTPS, and GStreamer supplies the
+media pipeline and audio sinks WebKitGTK requires.
