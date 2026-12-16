@@ -156,8 +156,16 @@ then restart the portal:
 systemctl --user restart xdg-desktop-portal.service
 ```
 
-WebKitGTK 4.1, GLib-Networking, and the GStreamer plugin set are provided by
-the package so the embedded web views (login, Turnstile, video player, some
-profile/community screens) work out of the box. GLib-Networking supplies the
-TLS backend that WebKitGTK/GIO needs for HTTPS, and GStreamer supplies the
-media pipeline and audio sinks WebKitGTK requires.
+The package provides Root's runtime libraries: WebKitGTK 4.1,
+GLib-Networking, the GStreamer plugin set, LibVLC with its FFmpeg and
+PulseAudio plugins, libinput, and libva. GLib-Networking supplies the TLS
+backend that WebKitGTK/GIO needs for HTTPS, GStreamer supplies the media
+pipeline and audio sinks WebKitGTK requires, and LibVLC provides media
+playback. The desktop entry and icon follow the dependency-complete AUR
+`rootapp-bin` package layout.
+
+Remaining optional dependencies from AUR `rootapp-bin` are host-level
+services or hardware-specific drivers, so configure them on NixOS as usual:
+XDG desktop portals (see above), PipeWire/WirePlumber/pipewire-pulse,
+a notification daemon, a StatusNotifierItem tray host, IBus/Fcitx5, and your
+VA-API/Vulkan GPU drivers.
