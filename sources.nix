@@ -1,5 +1,5 @@
 {
-  version = "0.9.173";
-  url = "https://github.com/Matko802/rootapp-flake/releases/download/mirror/Root-0.9.173-f58f5bf4ba7a.AppImage";
-  hash = "sha256:f58f5bf4ba7ad341d855f7a756dc335a20376aa49a9b0aeb2e6fc16580c273ee";
+  version = "1.0.0";
+  url = "https://github.com/Matko802/rootapp-flake/releases/download/mirror/Root-1.0.0-805f4570858b.AppImage";
+  hash = "sha256:805f4570858b6767b750774010b3b1ae84330c16bc34237fd20712981139a6fc";
 }
