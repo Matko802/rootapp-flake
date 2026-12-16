@@ -115,6 +115,21 @@ If login still fails, run the app from a terminal and check its output. Root
 uses the system browser as a fallback when the embedded challenge is
 unavailable.
 
+### No notification sound with native notifications enabled
+
+Root's notification sound is played only by its own notification UI. When
+"Native notifications" is enabled in Root's Notification settings, Root sends
+the notification through `org.freedesktop.Notifications.Notify` instead and
+neither plays its built-in sound nor includes a `sound-name`/`sound-file` D-Bus
+hint. The system notification daemon is then solely responsible for sound; for
+example, a minimal Quickshell notification server without custom sound playback
+shows the notification silently.
+
+To get Root's built-in notification sound, disable "Native notifications" and
+keep "Notification sounds" enabled in Root's Notification settings. Incoming
+call ringtones use a separate Root audio path and still play regardless of the
+notification style.
+
 ### File picker / banner upload does nothing
 
 Root uses the XDG desktop portal for file dialogs. On some non-GNOME
